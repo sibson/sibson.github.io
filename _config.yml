@@ -69,7 +69,7 @@ url-pretty: "marcsibson.com"
 # --- Misc --- #
 
 # Fill in your Disqus shortname (NOT the userid) if you want to support Disqus comments
-disqus: "marcsibson"
+# disqus: "marcsibson"
 
 # Fill in your Google Analytics ID to track your website using GA
 google_analytics: "G-6710YQC72S"
@@ -77,7 +77,7 @@ google_analytics: "G-6710YQC72S"
 # --- Don't need to touch anything below here (but you can if you want) --- #
 
 # Output options (more information on Jekyll's site)
-timezone: "America/Vancouver"
+timezone: "America/Toronto"
 markdown: kramdown
 highlighter: rouge
 permalink: /:year-:month-:day-:title
