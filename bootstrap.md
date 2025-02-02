@@ -35,29 +35,31 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/too
 ```sh
 git clone --bare git@github.com:sibson/dotfiles.git $HOME/.dotfiles
 alias gitdot='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
+gitdot config status.showUntrackedFiles no
 gitdot checkout
 if [ $? = 0 ]; then
   echo "Checked out config.";
   else
     echo "Backing up pre-existing dot files.";
-    mkdir -p .dotfiles-backup
-    gitdot checkout 2>&1 | egrep "\s+\." | awk {'print $1'} | xargs -I{} mv {} .dotfiles-backup/{}
+    mkdir -p ~/.dotfiles-backup
+    gitdot checkout 2>&1 | egrep "\s+\." | awk {'print $1'} | xargs -I'{}' mv '~/{}' '~/.dotfiles-backup/{}'
+    gitdot checkout
 fi;
-gitdot checkout
-gitdot config status.showUntrackedFiles no
 ```
 
 # Python
 
 ## MaxOS
+```sh
+```
 
 ## Liunx
 ```sh
 sudo apt-get install -y build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev llvm libncursesw5-dev xz-utils libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
 ```
-# Common
-```
+# All
+```sh
 asdf plugin add python
-asdf install python latest
+asdf install python 3.12
 asdf global python latest
 ```
