@@ -81,13 +81,13 @@ An agent that only has a shell can use `vncdo` directly.
   - `key` takes the names models like to send, `Return`, `Page_Down` or `ctrl+s`
   - [llms.txt](https://vncdotool.readthedocs.io/en/latest/llms.txt) provides more usage hints specific to AI harnesses
 
-If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did 11 small browser tasks on a TigerVNC desktop. The baseline is Anthropic's own computer use tool, running inside the desktop instead of over VNC:
+If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did 11 small browser tasks on a TigerVNC desktop, twice each. The baseline is Anthropic's own computer use tool, running inside the desktop instead of over VNC:
 
 | Surface      | Tasks done | Model requests per task | Median time |
 | ------------ | ---------- | ----------------------- | ----------- |
 | `vncdo-mcp`  | 22 of 22   | 4.5                     | 9 seconds   |
 | `vncdo`      | 22 of 22   | 8.2                     | 14 seconds  |
-| Computer use | 11 of 11   | 4.2                     | 10 seconds  |
+| Computer use | 22 of 22   | 4.4                     | 11 seconds  |
 
 So over MCP the agent needs about as many requests as with the built-in tool, and about half as many as with the shell.
 
