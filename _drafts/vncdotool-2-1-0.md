@@ -5,7 +5,7 @@ layout: post
 categories:
   - vncdotool
 ---
-[vncdotool](https://pypi.org/project/vncdotool) is a CLI and Python library to automate and test anything that runs a VNC server. With 2.1 an AI agent can use it too: `vncdo-mcp` is an [MCP](https://modelcontextprotocol.io) server that lets an agent see and drive a desktop, and leave behind a script that replays without it.
+[vncdotool](https://pypi.org/project/vncdotool) is a CLI and Python library to automate and test anything that runs a VNC server. With 2.1.0 an AI agent can use it too, through AI friendly `vncdo` options or the new `vncdo-mcp`, an [MCP](https://modelcontextprotocol.io) server that lets an agent see and drive a desktop, and leave behind a script that replays without it.
 
 There are a few breaking changes, listed below, check them before upgrading.
 
@@ -19,9 +19,9 @@ claude mcp add vncdotool -- uvx --from 'vncdotool[mcp]' vncdo-mcp -s vncserver -
 
 Any other MCP client can start the same `uvx` command. The agent gets tools to click, drag, scroll, type, press keys and take screenshots, all on one connection.
 
-  - Each click, drag, scroll or keypress waits for the screen to settle, then returns a screenshot, so the agent sees what its action did
-  - Screenshots are scaled down to fit 1920x1080, and the agent's coordinates are mapped back, so a click lands where the model saw it. `--scale-down` changes the size
-  - You choose the machine when you start the server, the agent can't pick another
+  - Any click, drag, scroll or keypress can wait for the screen to settle and return a screenshot, so the agent sees what its action did
+  - Screenshots are scaled down to reduce context usage, and the agent's coordinates are mapped back, so a click lands where the model saw it. They fit 1920x1080 by default, `--downscale=1280x800` changes the size
+  - You choose the target machine when you start the server, the agent can't pick another
 
 ## Passwords stay out of the chat
 
@@ -33,57 +33,75 @@ The one way back is the screen. A secret typed into a field that doesn't mask it
 
 Paying a model to look at every screen on every CI run is slow and expensive. So each tool that acts also returns its step as a line of a `.vdo` script, the format `vncdo` already runs.
 
-I tried it on a small login page, on a 2560x1440 desktop. These are the calls, and the `vdo` line each one returned:
+I tried it on the login page of [The Internet](https://github.com/saucelabs/the-internet), a practice site, on a 2560x1440 desktop. These are the calls, and the `vdo` line each one returned:
 
-| Tool call | `vdo` |
-|---|---|
-| `click(x=260, y=298)` | `click 1 260 298 stable 0.5` |
-| `type(text="grace")` | `type grace stable 0.5` |
-| `click(x=260, y=395)` | `click 1 260 395 stable 0.5` |
-| `type_secret(name="LOGIN")` | `typesecret LOGIN stable 0.5` |
-| `key(combo="enter")` | `key enter stable 0.5` |
-| `screenshot(region=[0, 95, 640, 200], save="welcome.png")` | `rexpect welcome.png 0 95` |
+| Tool call                                                      | `vdo`                         |
+| -------------------------------------------------------------- | ----------------------------- |
+| `click(x=576, y=666, stable=0.5)`                              | `click 1 576 666 stable 0.5`  |
+| `type(text="tomsmith", stable=0.5)`                            | `type tomsmith stable 0.5`    |
+| `click(x=576, y=760, stable=0.5)`                              | `click 1 576 760 stable 0.5`  |
+| `type_secret(name="LOGIN", stable=0.5)`                        | `typesecret LOGIN stable 0.5` |
+| `key(combo="enter", stable=0.5)`                               | `key enter stable 0.5`        |
+| `screenshot(region=[230, 440, 1050, 200], save="welcome.png")` | `rexpect welcome.png 230 440` |
 
-Put those lines in `outputs/login.vdo`, under a first line of `scale-down auto`, and it's a test:
+Put those lines in `outputs/login.vdo`, under a first line of `downscale 1920x1080`, and it's a test:
 
 ```
 VNCDOTOOL_SECRET_LOGIN=... vncdo -s vncserver -C outputs login.vdo
 ```
 
-No model, no API key. The replay took about 4 seconds and exits 0. With the wrong password the welcome screen never appears, and it exits 40. The script only holds the name `LOGIN`, so your laptop can read it from a password manager and CI from its own secrets.
+No model, no API key. The replay took about 4 seconds and exits 0. With the wrong password the welcome screen never appears, and it exits 40 once the wait times out, after a minute unless you set `-t`. The script only holds the name `LOGIN`, so your laptop can read it from a password manager and CI from its own secrets.
+
+## Watch what happened
+
+When a CI run fails, an exit code and a log rarely say why. `--video` records the screen for the whole run, as a WebM file your browser can play:
+
+```
+VNCDOTOOL_SECRET_LOGIN=... vncdo --video login.webm -s vncserver -C outputs login.vdo
+```
+
+A red ring marks the pointer, and fills when a button is pressed. A failed run keeps the video up to that point, so you can see what was on the screen when an `rexpect` timed out. Over MCP the agent gets a `video` tool to start and stop a recording, just ask it to at the start of the task.
+
+As with screenshots, a password typed into a field that doesn't mask it will be in the video. The [`--video` docs](https://vncdotool.readthedocs.io/en/latest/vncdo/#-video) cover file sizes and frame rate.
+
+To see what the agent tried, start `vncdo-mcp` with `--session-log session.jsonl`. It adds a line of JSON for each tool call, with its arguments, result and how long it took:
+
+```
+{"time": "2026-12-28T04:26:24.097Z", "seqno": 5, "tool": "type_secret", "arguments": {"name": "LOGIN", "stable": 0.5}, "ok": true, "result": {"stable": true, "vdo": "typesecret LOGIN stable 0.5"}, "duration_ms": 605}
+```
+
+A secret is in the log only by name, but anything sent with plain `type` is there as typed.
 
 ## Or use the shell
 
 An agent that only has a shell can use `vncdo` directly.
 
   - `--json` prints one object when the run ends: exit status, screen size, pointer, captures and what went wrong
-  - `--scale-down auto`, or `VNCDOTOOL_SCALE_DOWN=auto` for every call, gives the same scaled screenshots and coordinates
+  - `--downscale 1920x1080`, or `VNCDOTOOL_DOWNSCALE=1920x1080` for every call, gives the same scaled screenshots and coordinates
   - `key` takes the names models like to send, `Return`, `Page_Down` or `ctrl+s`
-  - The docs have an [llms.txt](https://vncdotool.readthedocs.io/en/latest/llms.txt)
+  - [llms.txt](https://vncdotool.readthedocs.io/en/latest/llms.txt) provides more usage hints specific to AI harnesses
 
-If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did five small browser tasks on a TigerVNC desktop, five times each. It finished 24 of 25 either way, but over MCP it averaged 19 seconds and $0.008 a task, against 30 seconds and $0.012 with the shell.
+If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did 11 small browser tasks on a TigerVNC desktop. The baseline is Anthropic's own computer use tool, running inside the desktop instead of over VNC:
+
+| Surface      | Tasks done | Model requests per task | Median time |
+| ------------ | ---------- | ----------------------- | ----------- |
+| `vncdo-mcp`  | 22 of 22   | 4.5                     | 9 seconds   |
+| `vncdo`      | 22 of 22   | 8.2                     | 14 seconds  |
+| Computer use | 11 of 11   | 4.2                     | 10 seconds  |
+
+So over MCP the agent needs about as many requests as with the built-in tool, and about half as many as with the shell.
 
 The [MCP guide](https://vncdotool.readthedocs.io/en/latest/mcp/) has the rest.
 
-## Everything else
+## Before you upgrade
 
-  - BREAKING CHANGES, see [Upgrading](https://vncdotool.readthedocs.io/en/latest/upgrading/)
-    - `vncdo -i`/`--incremental-refreshes` is removed, it could save mostly black captures, closes [#201](https://github.com/sibson/vncdotool/issues/201)
-    - `mouseDrag`'s `step` is now the number of steps, not pixels per step, closes [#616](https://github.com/sibson/vncdotool/issues/616)
-    - `RFBClient.ardRequestCredentials` is renamed `requestCredentials`, and `vncdotool.command.VNCDoCLIClient` is gone
-    - `vncdotool.command.TimeoutError` is gone, catch the builtin `TimeoutError`
-    - TODO, only if #665 merges: `vnclog` listens on `127.0.0.1` by default, so other machines can't connect to it. To record from a viewer on another machine use `--bind 0.0.0.0`
+These are the changes most likely to break a script, [Upgrading](https://vncdotool.readthedocs.io/en/latest/upgrading/) has them all and what to do about each.
 
-  - `click`, `mousedown` and `mouseup` take a position, `click 1 640 400`
-  - Add `dclick`, `scroll DIRECTION` and `pointer` commands, and `key KEY N` to repeat a key
-  - `drag` takes 0.2 seconds whatever the distance, instead of 0.2 seconds per pixel
-  - `typesecret` and `--secret` work in any `.vdo` script, closes [#615](https://github.com/sibson/vncdotool/issues/615)
-  - `-C DIR` runs a script from the directory that holds it and its images
-  - `expectScreen`, `captureScreen`, `stableScreen` and the other waits take `timeout=` from Python
-  - Fix macOS Screen Sharing dropping the first few seconds of input, closes [#593](https://github.com/sibson/vncdotool/issues/593), thanks @Kolahzary for the report
-  - Fix `api.connect()` clients stalling for good after one call timed out
-  - Fix `vnclog -s` with a Unix socket, closes [#643](https://github.com/sibson/vncdotool/issues/643)
-  - `--warp` of 0 or less is a usage error instead of a traceback, thanks @qixuancao
-  - Docstring fixes, thanks @Beehtrix
+  - `vncdo -i`/`--incremental-refreshes` is removed, it could save mostly black captures
+  - Pixels the server never sent are green instead of black, so a reference image with a gap in it needs capturing again
+  - `vnclog` listens on `127.0.0.1` by default, use `--bind 0.0.0.0` to record from a viewer on another machine
+  - From Python, `mouseDrag`'s `step` is now the number of steps, and key and mouse methods on `VNCDoToolClient` return a Deferred. `api.connect()` callers don't need to change for the Deferred
+
+Thanks to @ashishdhillon, @Beehtrix, @jeeth-kataria, @Kolahzary and @qixuancao for their contributions and reports.
 
 The full list is in the [CHANGELOG](https://github.com/sibson/vncdotool/blob/main/CHANGELOG.md).
