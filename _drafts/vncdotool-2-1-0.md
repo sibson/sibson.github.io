@@ -81,15 +81,16 @@ An agent that only has a shell can use `vncdo` directly.
   - `key` takes the names models like to send, `Return`, `Page_Down` or `ctrl+s`
   - [llms.txt](https://vncdotool.readthedocs.io/en/latest/llms.txt) provides more usage hints specific to AI harnesses
 
-If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did 11 small browser tasks on a TigerVNC desktop, twice each. The baseline is Anthropic's own computer use tool, running inside the desktop instead of over VNC:
+If you have the choice, use MCP. In our [evals](https://github.com/sibson/vncdotool/blob/main/evals/RESULTS.md), Claude Haiku did 11 small browser tasks on a TigerVNC desktop, twice each. The baseline is Anthropic's own computer use tool on the plain API, running inside the desktop instead of over VNC. `vncdo-mcp` is there twice, because Claude Code's own prompt adds to the cost of every request:
 
-| Surface      | Tasks done | Model requests per task | Median time |
-| ------------ | ---------- | ----------------------- | ----------- |
-| `vncdo-mcp`  | 22 of 22   | 4.5                     | 9 seconds   |
-| `vncdo`      | 22 of 22   | 8.2                     | 14 seconds  |
-| Computer use | 22 of 22   | 4.4                     | 11 seconds  |
+| Surface      | Runs through | Tasks done | Model requests per task | Median time | Cost per task |
+| ------------ | ------------ | ---------- | ----------------------- | ----------- | ------------- |
+| `vncdo-mcp`  | plain API    | 22 of 22   | 4.4                     | 8 seconds   | $0.0015       |
+| Computer use | plain API    | 22 of 22   | 4.4                     | 11 seconds  | $0.0015       |
+| `vncdo-mcp`  | Claude Code  | 22 of 22   | 4.5                     | 9 seconds   | $0.0063       |
+| `vncdo`      | Claude Code  | 22 of 22   | 8.2                     | 14 seconds  | $0.0095       |
 
-So over MCP the agent needs about as many requests as with the built-in tool, and about half as many as with the shell.
+On the plain API, MCP matches the built-in tool on requests and cost. Inside Claude Code, it needs about half as many requests as the shell.
 
 The [MCP guide](https://vncdotool.readthedocs.io/en/latest/mcp/) has the rest.
 
