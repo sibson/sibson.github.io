@@ -27,7 +27,7 @@ Any other MCP client can start the same `uvx` command. The agent gets tools to c
 
 `--secret` declares a password by name, and says where to read it: an environment variable, a file, the OS keychain (with the `vncdotool[keyring]` extra) or a command like `pass` or `op`. The agent calls `type_secret` with the name, and never gets the value.
 
-The one way back is the screen. A secret typed into a field that doesn't mask it will be in the next screenshot.
+The agent can still see it on the screen, though, because a secret typed into a field that doesn't mask it will be in the next screenshot.
 
 ## Explore once, replay in CI
 
@@ -50,7 +50,7 @@ Put those lines in `outputs/login.vdo`, under a first line of `downscale 1920x10
 VNCDOTOOL_SECRET_LOGIN=... vncdo -s vncserver -C outputs login.vdo
 ```
 
-No model, no API key. The replay took about 4 seconds and exits 0. With the wrong password the welcome screen never appears, and it exits 40 once the wait times out, after a minute unless you set `-t`. The script only holds the name `LOGIN`, so your laptop can read it from a password manager and CI from its own secrets.
+The replay doesn't need a model or an API key, and here it took about 4 seconds and exited 0. With the wrong password the welcome screen never appears, and it exits 40 once the wait times out, after a minute unless you set `-t`. The script only holds the name `LOGIN`, so your laptop can read it from a password manager and CI from its own secrets.
 
 ## Watch what happened
 
@@ -103,6 +103,6 @@ These are the changes most likely to break a script, [Upgrading](https://vncdoto
   - `vnclog` listens on `127.0.0.1` by default, use `--bind 0.0.0.0` to record from a viewer on another machine
   - From Python, `mouseDrag`'s `step` is now the number of steps, and key and mouse methods on `VNCDoToolClient` return a Deferred. `api.connect()` callers don't need to change for the Deferred
 
-Thanks to @ashishdhillon, @Beehtrix, @jeeth-kataria, @Kolahzary and @qixuancao for their contributions and reports.
+Thanks to @ashishdhillon for the fix to clicks sent without a position, @qixuancao for catching bad `--warp` values and server addresses before connecting, @Kolahzary for getting Screen Sharing tests running on macOS, and @Beehtrix and @jeeth-kataria for improving the docs.
 
 The full list is in the [CHANGELOG](https://github.com/sibson/vncdotool/blob/main/CHANGELOG.md).
