@@ -33,7 +33,7 @@ The agent can still see it on the screen, though, because a secret typed into a 
 
 Paying a model to look at every screen on every CI run is slow and expensive. So each tool that acts also returns its step as a line of a `.vdo` script, the format `vncdo` already runs.
 
-I tried it on the login page of [The Internet](https://github.com/saucelabs/the-internet), a practice site, on a 2560x1440 desktop. These are the calls, and the `vdo` line each one returned:
+Here it is on the login page of [The Internet](https://github.com/saucelabs/the-internet), a practice site, on a 2560x1440 desktop. These are the calls, and the `vdo` line each one returned:
 
 | Tool call                                                      | `vdo`                         |
 | -------------------------------------------------------------- | ----------------------------- |
