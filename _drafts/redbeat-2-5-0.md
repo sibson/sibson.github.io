@@ -17,3 +17,5 @@ Some things to watch out for when upgrading:
 This release closes 11 reported issues, the oldest open since 2018, and brings the backlog of ancient bugs down to 3.
 
 Thanks to @yoch for the clock change fix, @Chorispora for the "last Friday" fix, @patrick-immometrica for the Sentinel and Cluster fixes, @omarmohelal for a clean exit when beat can't get its lock, @HardMax71, @makarovstas and @StayPirate for fixes to startup and config handling, @gavinwunz for testing on Python 3.14 and 3.15, and @bensynapse for the docs on changing saved schedules.
+
+The full list is in the [RedBeat changelog](https://github.com/sibson/redbeat/blob/main/CHANGES.txt).
