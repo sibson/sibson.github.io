@@ -5,7 +5,7 @@ layout: post
 categories:
   - vncdotool
 ---
-[vncdotool](https://pypi.org/project/vncdotool) is a CLI and Python library to automate and test anything that runs a VNC server. With 2.1.0 an AI agent can use it too, through AI friendly `vncdo` options or the new `vncdo-mcp`, an [MCP](https://modelcontextprotocol.io) server that lets an agent see and drive a desktop, and leave behind a script that replays without it.
+[vncdotool](https://pypi.org/project/vncdotool) is a CLI and Python library to automate and test anything that runs a VNC server. With 2.1.0 an AI agent can use it too, through AI friendly `vncdo` options or the new `vncdo-mcp`, an [MCP](https://modelcontextprotocol.io) server that lets an agent see and drive a desktop, and leave behind a script that replays without it. For Python users, the library now ships its type annotations.
 
 There are a few breaking changes, listed below, check them before upgrading.
 
@@ -60,7 +60,7 @@ When a CI run fails, an exit code and a log rarely say why. `--video` records th
 VNCDOTOOL_SECRET_LOGIN=... vncdo --video login.webm -s vncserver -C outputs login.vdo
 ```
 
-A red ring marks the pointer, and fills when a button is pressed. A failed run keeps the video up to that point, so you can see what was on the screen when an `rexpect` timed out. Over MCP the agent gets a `video` tool to start and stop a recording, just ask it to at the start of the task.
+A red ring marks the pointer, and fills when a button is pressed. A failed run keeps the video up to that point, so you can see what was on the screen when an `rexpect` timed out. With `-C`, the last screen it compared is saved too, here as `outputs/welcome-actual.png`, next to the reference it didn't match. Over MCP the agent gets a `video` tool to start and stop a recording, just ask it to at the start of the task.
 
 As with screenshots, a password typed into a field that doesn't mask it will be in the video. The [`--video` docs](https://vncdotool.readthedocs.io/en/latest/vncdo/#-video) cover file sizes and frame rate.
 
@@ -94,6 +94,29 @@ On the plain API, MCP matches the built-in tool on requests and cost. Inside Cla
 
 The [MCP guide](https://vncdotool.readthedocs.io/en/latest/mcp/) has the rest.
 
+## Type checked Python
+
+The Python library now ships its type annotations, so your editor can complete the commands on a client, and mypy or pyright can catch a mistake before you connect to anything. Take this script, with a string for a coordinate, a typo and an argument that 2.0 removed:
+
+```python
+from vncdotool import api
+
+with api.connect("vncserver") as client:
+    client.mouseMove("100", 200)
+    client.keyPres("enter")
+    client.expectScreen("login.png", maxrms=10)
+```
+
+mypy finds all three:
+
+```
+check.py:4: error: Argument 1 has incompatible type "str"; expected "int"  [arg-type]
+check.py:5: error: "ThreadedVNCClientProxy" has no attribute "keyPres"; maybe "keyPress"?  [attr-defined]
+check.py:6: error: Unexpected keyword argument "maxrms"  [call-arg]
+```
+
+If you already run a type checker, it may report mistakes in your vncdotool calls that it couldn't see before. The [type checking docs](https://vncdotool.readthedocs.io/en/latest/library/#type-checking) cover subclassing the client.
+
 ## Before you upgrade
 
 These are the changes most likely to break a script, [Upgrading](https://vncdotool.readthedocs.io/en/latest/upgrading/) has them all and what to do about each.
@@ -101,6 +124,8 @@ These are the changes most likely to break a script, [Upgrading](https://vncdoto
   - `vncdo -i`/`--incremental-refreshes` is removed, it could save mostly black captures
   - Pixels the server never sent are green instead of black, so a reference image with a gap in it needs capturing again
   - `vnclog` listens on `127.0.0.1` by default, use `--bind 0.0.0.0` to record from a viewer on another machine
+  - On macOS Screen Sharing, `meta-x` now reaches the Mac as Option-x instead of typing a plain `x`
+  - From Python, the client `api.connect()` returns has only the commands it declares, so a command from your own client class needs declaring with `api.blocking`
   - From Python, `mouseDrag`'s `step` is now the number of steps, and key and mouse methods on `VNCDoToolClient` return a Deferred. `api.connect()` callers don't need to change for the Deferred
 
 Thanks to @ashishdhillon for the fix to clicks sent without a position, @qixuancao for catching bad `--warp` values and server addresses before connecting, @Kolahzary for getting Screen Sharing tests running on macOS, and @Beehtrix and @jeeth-kataria for improving the docs.
