@@ -1,12 +1,12 @@
 ---
-title: vncdotool 1.4.2
-date: 2026-09-06
+title: vncdotool 1.4.0
+date: 2026-08-19
 author: marc
 layout: post
 categories:
   - vncdotool
 ---
-[vncdotool](https://pypi.org/project/vncdotool) is a command line VNC client and library. The 1.4 series makes failures visible, `vncdo` now exits non-zero when a command fails or the connection drops, instead of hanging or reporting success.
+[vncdotool](https://pypi.org/project/vncdotool) is a command line VNC client and library. This release makes failures visible, `vncdo` now exits non-zero when a command fails or the connection drops, instead of hanging or reporting success.
 
   - BREAKING CHANGES
     - Exit codes now say what went wrong, check any script that reads them

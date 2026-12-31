@@ -1,12 +1,12 @@
 ---
-title: RedBeat 2.3.2
+title: RedBeat 2.3.0
 date: 2025-02-23
 author: marc
 layout: post
 categories:
   - redbeat
 ---
-[RedBeat](https://github.com/sibson/redbeat) is a [Celery Beat Scheduler](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html) that stores the scheduled tasks and runtime metadata in [Redis](https://redis.io/). This is a bug fix release, and the first of the 2.3 series on PyPI.
+[RedBeat](https://github.com/sibson/redbeat) is a [Celery Beat Scheduler](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html) that stores the scheduled tasks and runtime metadata in [Redis](https://redis.io/). This is a bug fix release.
 
   - Follow changes to the primary when using Sentinel, thanks @Niccolum
   - Static entries honour their stored `last_run_at`, thanks @kchamz
