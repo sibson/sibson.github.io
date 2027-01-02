@@ -265,6 +265,9 @@ footer .theme-by {
 .post-preview .post-entry {
   font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
+.post-preview .post-entry a:not(.post-read-more) {
+  text-decoration: underline;
+}
 .post-preview .post-read-more {
   font-weight: 800;
 }
